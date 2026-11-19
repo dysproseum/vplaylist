@@ -1,0 +1,44 @@
+/*
+ * Breakpoints:
+ * Above 1440 show everything
+ * 768 to 1440 hide equalizer, panning, seeking, speed
+ * less than 768 hide everything else
+ */
+
+.header form.search {
+  width: 50%;
+}
+
+.supernav-left-side {
+  width: 33%;
+}
+
+.supernav-left-side #panner {
+  display: none;
+}
+
+.supernav-right-side {
+  width: fit-content;
+}
+
+.supernav-right-side .player-controls {
+  display: none;
+}
+
+.supernav-left-side canvas {
+  display: none;
+}
+
+.supernav-middle {
+  width: fit-content;
+}
+
+.supernav-right-side .time-box {
+/*  display: none;*/
+  float: right;
+  height: 50px;
+  line-height: 14px;
+  padding: 10px 0 0 0;
+}
+
+/* @todo thumbnails 100% wide, not columns */

@@ -2,6 +2,7 @@
 <html>
 <head>
 <link rel="stylesheet" href="include/style.css">
+<link rel="stylesheet" href="include/mobile.css">
 <script type="text/javascript">
   const start_muted = <?php print $conf['start_muted'] ? 1 : 0; ?>;
   const use_ajax = <?php print $conf['use_ajax']; ?>;
