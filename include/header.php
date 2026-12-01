@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-<link rel="stylesheet" href="include/style.css">
-<link rel="stylesheet" href="include/mobile.css">
+<link rel="stylesheet" media="screen" href="include/style.css" type="text/css" />
+<link rel='stylesheet' media='only screen and (max-width: 1440px)' href='include/mobile.css' type='text/css' />
 <script type="text/javascript">
   const start_muted = <?php print $conf['start_muted'] ? 1 : 0; ?>;
   const use_ajax = <?php print $conf['use_ajax']; ?>;
