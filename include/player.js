@@ -7,6 +7,7 @@ var framerate = 0;
 var range;
 var seeking = false;
 var resizeListener;
+var gainNode;
 
 function addListenerMulti(el, s, fn) {
     s.split(' ').forEach(e => el.addEventListener(e, fn, false));
@@ -102,41 +103,9 @@ getNextVideo = function() {
 
 }
 
-videoVolumeListener = function(event) {
-	var volume = player.volume;
-	var volslider = document.getElementById("volslider");
-	var volvalue = document.getElementById("volvalue");
-	volslider.value = volume * 100;
-        const sliderValue = volslider.value;
-	volvalue.innerText = Math.round(volume * 100);
-	// volslider.style.background = `linear-gradient(to right, #f50 ${sliderValue}%, #ccc ${sliderValue}%)`;
-
-	var muted = document.querySelector('input[name=vid_muted]');
-	if (player.muted == true) {
-		muted.checked = true;
-		document.cookie = "muted=1";
-	}
-	else {
-		muted.checked = false;
-		document.cookie = "muted=0";
-		document.cookie = "volume=" + volume;
-	}
-};
-
 videoPlayingListener = function() {
-	// Set persistent volume if cookie exists.
-	var volume = getCookie("volume");
-	player.volume = volume;
-	console.log({volume});
-	var muted = getCookie("muted");
-	console.log({muted});
-	if (muted == "1") {
-		player.muted = true;
-	}
-	else {
-		// We can't unmute the player before user interacts.
-		// player.muted = false;
-	}
+	// We can't unmute the player before user interacts.
+
 	var play = document.querySelector("#player-play");
 	play.classList.add("pressed");
 
@@ -189,7 +158,6 @@ addListener = function() {
 			// Safe to add listeners.
 			player.addEventListener('playing', videoPlayingListener);
 			player.addEventListener('ended', videoEndedListener);
-			player.addEventListener('volumechange', videoVolumeListener);
 			player.addEventListener('timeupdate', timeUpdateListener);
 
 			if (debug) {
@@ -216,6 +184,12 @@ addListener = function() {
 
 function waitForVideo() {
 	console.log('waitForVideo');
+
+	// get volume cookie on page load and set slider values.
+	volume = getCookie("volume");
+	volslider.value = volume;
+	volvalue.innerText = volume;
+
 	var result = addListener();
 	// happens before video is loaded
 	if (!result) {
@@ -228,6 +202,22 @@ function waitForVideo() {
 		// will have to start muted and init on first click?
 		// InitPanner();
 	}
+}
+
+function volumeChange(val) {
+  console.log("volume change: " + val);
+  volvalue.innerText = val;
+
+  // set cookie
+  document.cookie = "volume=" + val;
+
+  var mute_button = document.querySelector('input[name=vid_muted]');
+  if (mute_button.checked) {
+	return;
+  }
+  if (gainNode) {
+    gainNode.gain.value = parseInt(val) / 100;
+  }
 }
 
 function InitPanner() {
@@ -255,11 +245,19 @@ function InitPanner() {
 	}, false);
 
 	// volume
-	//const gainNode = context.createGain();
+	gainNode = context.createGain();
+
+	// try and set starting value from volslider
+	var mute_button = document.querySelector('input[name=vid_muted]');
+	if (mute_button.checked) {
+		gainNode.gain.value = 0;
+	}
+	else {
+		gainNode.gain.value = parseInt(volslider.value) / 100;
+	}
 
 	// connect our graph
-	//track.connect(gainNode).connect(panner).connect(audioCtx.destination);
-	source.connect(panner).connect(context.destination);
+	source.connect(gainNode).connect(panner).connect(context.destination);
 
 	// must happen after panner is initialized
 	InitEqualizer();
@@ -274,16 +272,22 @@ window.onload = function(){
 		return;
 	}
 	mute_button.onclick = function(obj) {
-		var video = document.querySelector("video");
-
-		// Set persistent volume if cookie exists.
-		var volume = getCookie("volume");
-		player.volume = volume;
-		console.log({volume});
-		InitPanner();
-
-		video.muted = obj.srcElement.checked ? true : false;
+		// Maintain volume in volslider.
+		// Toggle muted cookie value.
+		var muted = obj.srcElement.checked ? true : false;
+		if (muted) {
+			document.cookie = "muted=1";
+			gainNode.gain.value = 0;
+		}
+		else {
+			document.cookie = "muted=0";
+			gainNode.gain.value = volslider.value / 100;
+		}
 	};
+	var muted = getCookie("muted");
+	if (muted) {
+	  mute_button.checked = true;
+	}
 
 	var loop_button = document.querySelector('input[name=vid_loop]');
 	loop_button.onclick = function(obj) {
@@ -491,18 +495,29 @@ window.onload = function(){
 			break;
 
 		  case "KeyM":
-			player.muted = !player.muted;
 			e.preventDefault();
+			mute_button.checked = !mute_button.checked;
+			if (!gainNode) {
+			  return;
+			}
+			if (!mute_button.checked) {
+			  gainNode.gain.value = volslider.value / 100;
+			}
+			else {
+			  gainNode.gain.value = 0;
+			}
 			break;
 
 		  case "ArrowUp":
-			player.volume += 0.01;
 			e.preventDefault();
+			volslider.value++;
+			volumeChange(volslider.value);
 			break;
 
 		  case "ArrowDown":
-			player.volume -= 0.01;
 			e.preventDefault();
+			volslider.value--;
+			volumeChange(volslider.value);
 			break;
 
 		  case "ArrowLeft":
@@ -539,8 +554,8 @@ window.onload = function(){
 	var volslider = document.getElementById("volslider");
 	var volvalue = document.getElementById("volvalue");
 	volslider.addEventListener("input", function(e) {
-		volume = this.value / 100;
-		player.volume = volume;
+		// volslider should affect the gain, not the player
+		volumeChange(this.value);
 	});
 
 	var pan = document.getElementById("panner");

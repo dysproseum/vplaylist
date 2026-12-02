@@ -171,12 +171,14 @@ require_once 'include/header.php';
 			<?php endif; ?>
 			/>
 		</h4>
+		<span id="volvalue">VOL</span>
             </div>
             <?php include "include/javascript-equalizer.html"; ?>
             <div class="player-controls">
-		<div id="volvalue">0</div>
-		<input type="range" class="vertical" id="volslider" title="Volume" />
-		<input type="range" class="horizontal" min="-1" max="1" step="0.1" id="panner" title="Pan Left/Right" />
+		<div class="volwrapper">
+			<input type="range" class="vertical" min="0" max="100" id="volslider" title="Gain" />
+			<input type="range" class="horizontal" min="-1" max="1" step="0.1" id="panner" title="Pan Left/Right" />
+		</div>
             </div>
           </div>
           <div class="supernav-middle">
@@ -209,7 +211,7 @@ require_once 'include/header.php';
             </div>
 	    <div class="time-box">
               <div id="player-timeline">
-                <span id="player-time">00:00:00</span>
+                <span id="player-time">TRACKING</span>
                 /
                 <span id="player-duration"><?php print $duration; ?></span>
               </div>
@@ -219,15 +221,6 @@ require_once 'include/header.php';
 		vidHeight = <?php print $vid_height; ?>;
 	      </script>
             </div>
-
-            <div class="player-controls">
-		<h4>
-			<a id="nextsong">
-				<i class="fa-sharp fa-solid fa-forward-fast" title="Mute"></i>
-			</a>
-		</h4>
-            </div>
-
           </div>
         </div>
 	<div class="subnav">

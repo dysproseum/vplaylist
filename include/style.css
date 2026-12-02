@@ -333,11 +333,18 @@ h4 a:hover {
 }
 
 .supernav-left-side #volvalue {
-	position: relative;
-	top: 40px;
-	left: -2px;
-	text-align: right;
+	display: block;
+	padding-left: 12px;
+	text-align: center;
 	width: 32px;
+	color: #cccccc;
+	text-shadow: 0 0 4px black;
+}
+
+.supernav-left-side .volwrapper {
+	display: block;
+	float: left;
+	padding-top: 14px;
 }
 
 .supernav-right-side #speedvalue {
@@ -357,6 +364,8 @@ h4 a:hover {
 	margin-left: 10px;
 	border-top: 1px solid #cccccc;
 	border-bottom: 4px solid #2B1800;
+	margin-top: 12px;
+	margin-bottom: 5px;
 }
 
 .supernav-left-side h4 input[type=checkbox] {

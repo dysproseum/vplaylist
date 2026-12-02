@@ -31,7 +31,7 @@ function InitEqualizer() {
                 //canvas.height = window.innerHeight * 0.60;
 
                 source.connect(analyser);
-                analyser.connect(context.destination);
+                //analyser.connect(context.destination);
             
 		FrameLooper();
             }
