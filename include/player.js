@@ -285,7 +285,7 @@ window.onload = function(){
 		}
 	};
 	var muted = getCookie("muted");
-	if (muted) {
+	if (muted == "1") {
 	  mute_button.checked = true;
 	}
 
