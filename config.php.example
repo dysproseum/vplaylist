@@ -3,7 +3,7 @@
 global $conf;
 
 // Set to 0 (none), 1 (debug) or 2 (verbose).
-$config['debug'] = 0;
+$conf['debug'] = 0;
 
 // Unmuting failed and the element was paused instead because the user didn't interact with the document before. https://goo.gl/xX8pDD
 //   false: don't autostart videos.
